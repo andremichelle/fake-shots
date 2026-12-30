@@ -19,5 +19,6 @@
     "sass": "^1.88.0",
     "typescript": "^5.9.2",
     "vite": "^7.0.2"
-  }
+  },
+  "license": "AGPL-3.0-or-later"
 }
