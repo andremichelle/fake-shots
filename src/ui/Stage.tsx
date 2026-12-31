@@ -8,6 +8,8 @@ import {Studio} from "@/studio"
 type Construct = { lifecycle: Lifecycle, studio: Studio, onShowControls: () => void }
 
 const ClickThreshold = 5
+// space around a picture with a fixed ratio, shows where it ends
+const FrameMargin = 32
 
 export const Stage = ({lifecycle, studio, onShowControls}: Construct) => {
     const {canvas, params, renderer} = studio
@@ -29,10 +31,13 @@ export const Stage = ({lifecycle, studio, onShowControls}: Construct) => {
 
     const layout = () => {
         if (studio.isBusy) {return}
-        const {clientWidth, clientHeight} = element
         const {ratio} = studio
-        const width = ratio === 0 ? clientWidth : Math.min(clientWidth, clientHeight * ratio)
-        const height = ratio === 0 ? clientHeight : width / ratio
+        const margin = ratio === 0 ? 0 : FrameMargin * 2
+        const availableWidth = Math.max(1, element.clientWidth - margin)
+        const availableHeight = Math.max(1, element.clientHeight - margin)
+        const width = ratio === 0 ? availableWidth : Math.min(availableWidth, availableHeight * ratio)
+        const height = ratio === 0 ? availableHeight : width / ratio
+        element.classList.toggle("framed", ratio !== 0)
         const density = Math.min(devicePixelRatio, 2, 2880 / Math.max(width, height))
         canvas.style.width = `${width}px`
         canvas.style.height = `${height}px`
