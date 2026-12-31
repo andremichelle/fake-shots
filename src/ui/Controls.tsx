@@ -8,7 +8,7 @@ import {Slider} from "@/ui/Slider"
 type Construct = { lifecycle: Lifecycle, studio: Studio, onHide: () => void }
 
 const Ratios: ReadonlyArray<readonly [string, number]> = [
-    ["Fill window", 0], ["16:9", 16 / 9], ["16:10", 16 / 10], ["4:3", 4 / 3], ["1:1", 1], ["4:5", 4 / 5], ["9:16", 9 / 16]
+    ["Fill window", 0], ["16:9", 16 / 9], ["16:10", 16 / 10], ["3:2", 3 / 2], ["4:3", 4 / 3], ["1:1", 1], ["4:5", 4 / 5], ["9:16", 9 / 16]
 ]
 const Sizes: ReadonlyArray<number> = [1920, 2880, 3840]
 
