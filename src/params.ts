@@ -61,25 +61,25 @@ export const Defaults: Readonly<Values> = {
     expo: 1.25, bloom: 0.35, vig: 0.45, grain: 0.25, fill: true
 }
 
-export const Presets: Readonly<Record<string, Partial<Values>>> = {
-    Timeline: {},
-    Transport: {
+export const Presets: ReadonlyArray<Partial<Values>> = [
+    {},
+    {
         yaw: 30, pitch: -34, roll: -10, zoom: 2.7, x: 0.47, y: 0.14, fx: 0.45, fy: 0.022,
         lx: 0.45, ly: 0.03, warm: -0.3
     },
-    Instrument: {
+    {
         yaw: -32, pitch: 32, roll: -10, zoom: 2.5, x: 0.23, y: 0.82, fx: 0.13, fy: 0.8,
         lx: 0.12, ly: 0.78, warm: 0.5
     },
-    Equalizer: {
+    {
         yaw: 34, pitch: 28, roll: 10, zoom: 2.5, x: 0.58, y: 0.82, fx: 0.555, fy: 0.85,
         lx: 0.6, ly: 0.8, warm: -0.5
     },
-    Overview: {
+    {
         yaw: -24, pitch: -26, roll: 9, zoom: 1.35, x: 0.5, y: 0.45, fx: 0.4, fy: 0.4,
         ap: 0.13, range: 0.07, spot: 0.2, lsize: 0.9
     }
-}
+]
 
 export const clampZoom = (value: number): number => clamp(value, 0.8, 6)
 export const clampAngle = (value: number): number => clamp(value, -65, 65)

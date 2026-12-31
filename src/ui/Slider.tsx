@@ -16,6 +16,7 @@ export const Slider = ({lifecycle, params, def: {key, label, min, max, step}}: C
     )
     lifecycle.own(params.catchupAndSubscribe(values => {
         input.valueAsNumber = values[key]
+        input.style.setProperty("--fill", `${(values[key] - min) / (max - min) * 100}%`)
         output.textContent = values[key].toFixed(digits(step))
     }))
     return <label className="slider"><span>{label}</span>{input}{output}</label>

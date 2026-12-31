@@ -1,4 +1,4 @@
-# UI shot
+# Fake Shots
 
 A WebGL studio for tilted macro shots of user interfaces, with real lens blur, a focus point and a light.
 Built with [Vite](https://vite.dev) and [@opendaw/lib-jsx](https://www.npmjs.com/package/@opendaw/lib-jsx).
@@ -10,7 +10,9 @@ Built with [Vite](https://vite.dev) and [@opendaw/lib-jsx](https://www.npmjs.com
 - Click the image to set the focus
 - Drag to move, shift + drag to tilt, scroll to zoom
 - Double-click a slider to reset it
-- Drop an image on the page, or choose **Change screenshot**, to use your own
+- Drop an image on the page, or choose **Open image**, to use your own
+- Choose **Capture app window** to take a screenshot of any open app, screen or tab and use it right away
+  (desktop browsers only, macOS asks once to allow screen recording for the browser)
 - **Save PNG** exports up to 3840 px on the long side
 
 ## Develop
@@ -21,6 +23,9 @@ npm run dev
 ```
 
 `npm run build` type-checks and writes the production build to `dist`.
+
+Every push to `main` deploys to GitHub Pages (`.github/workflows/pages.yml`). This needs **Settings > Pages > Source** set
+to **GitHub Actions** once.
 
 ## License
 

@@ -1,4 +1,5 @@
 import {int, Notifier, Nullable, Observer, Subscription} from "@opendaw/lib-std"
+import {Capture} from "@/capture"
 import {Params} from "@/params"
 import {Renderer} from "@/renderer"
 
@@ -9,7 +10,6 @@ export class Studio {
     readonly #message = new Notifier<string>()
     readonly #busy = new Notifier<boolean>()
     readonly #layout = new Notifier<number>()
-    readonly #focus = new Notifier<void>()
 
     #isBusy: boolean = false
     #ratio: number = 0
@@ -29,10 +29,8 @@ export class Studio {
     subscribeMessage(observer: Observer<string>): Subscription {return this.#message.subscribe(observer)}
     subscribeBusy(observer: Observer<boolean>): Subscription {return this.#busy.subscribe(observer)}
     subscribeLayout(observer: Observer<number>): Subscription {return this.#layout.subscribe(observer)}
-    subscribeFocus(observer: Observer<void>): Subscription {return this.#focus.subscribe(observer)}
 
     showMessage(message: string): void {this.#message.notify(message)}
-    showFocus(): void {this.#focus.notify()}
 
     renderFrame(): void {
         const renderer = this.renderer
@@ -56,9 +54,24 @@ export class Studio {
 
     async loadFile(file: File | undefined): Promise<void> {
         if (file === undefined || !file.type.startsWith("image/") || this.#isBusy) {return}
-        const url = URL.createObjectURL(file)
-        await this.loadImage(url)
-        URL.revokeObjectURL(url)
+        await this.#loadBlob(file)
+    }
+
+    async captureScreen(): Promise<void> {
+        if (this.renderer === null || this.#isBusy) {return}
+        this.#setBusy(true)
+        this.showMessage("Choose a window to capture")
+        try {
+            const blob = await Capture.still()
+            this.showMessage("")
+            if (blob !== null) {await this.#loadBlob(blob)}
+        } catch (reason) {
+            console.warn(reason)
+            this.showMessage("The capture failed. Check that your browser may record the screen in the system settings.")
+        } finally {
+            this.#setBusy(false)
+            this.#layout.notify(this.#ratio)
+        }
     }
 
     async savePng(longSide: int): Promise<void> {
@@ -86,7 +99,7 @@ export class Studio {
             const url = URL.createObjectURL(blob)
             const anchor = document.createElement("a")
             anchor.href = url
-            anchor.download = "ui-shot.png"
+            anchor.download = "fake-shot.png"
             anchor.click()
             setTimeout(() => URL.revokeObjectURL(url), 10_000)
             this.showMessage("")
@@ -97,6 +110,12 @@ export class Studio {
             this.#setBusy(false)
             this.#layout.notify(this.#ratio)
         }
+    }
+
+    async #loadBlob(blob: Blob): Promise<void> {
+        const url = URL.createObjectURL(blob)
+        await this.loadImage(url)
+        URL.revokeObjectURL(url)
     }
 
     #setBusy(value: boolean): void {

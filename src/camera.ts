@@ -17,30 +17,25 @@ const NdcCorners: ReadonlyArray<Vec2> = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
 export class Camera {
     /** Solves the camera. With "fill" it zooms in and shifts until no edge of the image is visible. */
     static solve(values: Readonly<Values>, imageAspect: number, viewAspect: number): Camera {
-        let {zoom, x, y} = values
-        let camera = new Camera(values, zoom, x, y, imageAspect, viewAspect)
+        const {x, y} = values
+        const camera = new Camera(values, values.zoom, x, y, imageAspect, viewAspect)
         if (!values.fill) {return camera}
-        for (let i = 0; i < 160; i++) {
-            const corners = NdcCorners.map(ndc => camera.ndcToUv(ndc)).filter(uv => uv !== null)
-            if (corners.length < NdcCorners.length) {
-                zoom *= 1.04
-                camera = new Camera(values, zoom, x, y, imageAspect, viewAspect)
-                continue
-            }
-            const us = corners.map(([u]) => u)
-            const vs = corners.map(([_, v]) => v)
-            const u0 = Math.min(...us), u1 = Math.max(...us)
-            const v0 = Math.min(...vs), v1 = Math.max(...vs)
-            if (u1 - u0 > 1 || v1 - v0 > 1) {
-                zoom *= 1.02
-                camera = new Camera(values, zoom, x, y, imageAspect, viewAspect)
-                continue
-            }
-            x += u0 < 0 ? -u0 : u1 > 1 ? 1 - u1 : 0
-            y += v0 < 0 ? -v0 : v1 > 1 ? 1 - v1 : 0
-            return new Camera(values, zoom, x, y, imageAspect, viewAspect)
+        const corners = NdcCorners.map(ndc => camera.ndcToUv(ndc)).filter(uv => uv !== null)
+        // the view reaches the horizon, no zoom can fill it
+        if (corners.length < NdcCorners.length) {return camera}
+        const us = corners.map(([u]) => u)
+        const vs = corners.map(([_, v]) => v)
+        const u0 = Math.min(...us), u1 = Math.max(...us)
+        const v0 = Math.min(...vs), v1 = Math.max(...vs)
+        // the visible part shrinks around [x, y] in proportion to the zoom, which gives the exact zoom that fits.
+        // Approaching it in steps would let the picture jump while zooming.
+        const scale = Math.max(1, u1 - u0, v1 - v0)
+        const shift = (center: number, min: number, max: number): number => {
+            const low = center + (min - center) / scale
+            const high = center + (max - center) / scale
+            return low < 0 ? center - low : high > 1 ? center + 1 - high : center
         }
-        return camera
+        return new Camera(values, values.zoom * scale, shift(x, u0, u1), shift(y, v0, v1), imageAspect, viewAspect)
     }
 
     readonly right: Vec3
@@ -49,7 +44,7 @@ export class Camera {
     readonly position: Vec3
     readonly tan: number
 
-    private constructor({yaw, pitch, roll, fov}: Readonly<Values>, zoom: number,
+    private constructor({yaw, pitch, roll, fov}: Readonly<Values>, readonly zoom: number,
                         readonly x: number, readonly y: number,
                         readonly imageAspect: number, readonly viewAspect: number) {
         const cy = Math.cos(degToRad(yaw)), sy = Math.sin(degToRad(yaw))

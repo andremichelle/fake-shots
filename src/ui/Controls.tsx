@@ -1,5 +1,6 @@
 import {Lifecycle} from "@opendaw/lib-std"
 import {createElement} from "@opendaw/lib-jsx"
+import {Capture} from "@/capture"
 import {Defaults, Presets, SliderGroups} from "@/params"
 import {Studio} from "@/studio"
 import {Slider} from "@/ui/Slider"
@@ -36,38 +37,48 @@ export const Controls = ({lifecycle, studio, onHide}: Construct) => {
             file.value = "" // allows to pick the same file again
         }}/>
     )
+    const capture: HTMLButtonElement = (
+        <button className="capture" onclick={() => studio.captureScreen()}>Capture app window</button>
+    )
+    capture.hidden = !Capture.isSupported()
     lifecycle.ownAll(
         params.catchupAndSubscribe(values => fill.checked = values.fill),
-        studio.subscribeBusy(busy => [save, ratio, size, file].forEach(control => control.disabled = busy))
+        studio.subscribeBusy(busy => [save, ratio, size, file, capture].forEach(control => control.disabled = busy))
     )
     return (
         <aside className="controls">
-            <h1>UI shot</h1>
-            <div className="row">
-                {Object.entries(Presets).map(([name, preset]) => (
-                    <button onclick={() => {
-                        params.update({...Defaults, ...preset})
-                        studio.showFocus()
-                    }}>{name}</button>
+            <header>
+                <h1>Fake Shots</h1>
+                <button className="quiet" onclick={onHide}>Hide controls</button>
+            </header>
+            <div className="scroll">
+                <section className="source">
+                    {capture}
+                    <label className="file">Open image{file}</label>
+                    <p className="hint">Click the image to set focus. Drag to move, shift + drag to tilt, scroll to zoom.</p>
+                </section>
+                <section>
+                    <h2>Presets</h2>
+                    <div className="presets">
+                        {Presets.map((preset, index) => (
+                            <button aria-label={`Preset ${index + 1}`}
+                                    onclick={() => params.update({...Defaults, ...preset})}>{String(index + 1)}</button>
+                        ))}
+                    </div>
+                </section>
+                {SliderGroups.map(({name, sliders}) => (
+                    <section>
+                        <h2>{name}</h2>
+                        {sliders.map(def => <Slider lifecycle={lifecycle} params={params} def={def}/>)}
+                        {name === "Camera" && <label className="switch">Always fill the frame{fill}</label>}
+                    </section>
                 ))}
             </div>
-            <p className="hint">Click the image to set focus. Drag to move, shift + drag to tilt, scroll to zoom.</p>
-            {SliderGroups.map(({name, sliders}) => (
-                <section>
-                    <h2>{name}</h2>
-                    {name === "Camera" && <label className="checkbox">{fill}Always fill the frame</label>}
-                    {sliders.map(def => <Slider lifecycle={lifecycle} params={params} def={def}/>)}
-                </section>
-            ))}
-            <section>
-                <h2>Output</h2>
-                <div className="row">{ratio}{size}</div>
-                <div className="row">
-                    {save}
-                    <label className="file">Change screenshot{file}</label>
-                    <button onclick={onHide}>Hide controls</button>
-                </div>
-            </section>
+            <footer>
+                <div className="output">{ratio}{size}</div>
+                {save}
+                <a href="https://github.com/andremichelle/fake-shots" target="_blank" rel="noopener">Source on GitHub</a>
+            </footer>
         </aside>
     )
 }

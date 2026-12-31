@@ -59,17 +59,24 @@ export const Stage = ({lifecycle, studio, onShowControls}: Construct) => {
     let moved = 0
     let pinchDistance = 0
 
+    const zoomBy = (factor: number) => {
+        const {zoom} = params.values
+        const target = clampZoom(zoom * factor)
+        // the camera zooms in further than asked where the image would not fill the frame, do not go below that
+        const minimum = renderer.camera({...params.values, zoom: target}).zoom
+        params.update({zoom: factor < 1 ? Math.min(zoom, clampZoom(minimum)) : target})
+    }
+
     const pinch = () => {
         const [a, b] = Array.from(pointers.values())
         const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
-        if (pinchDistance > 0) {params.update({zoom: clampZoom(params.values.zoom * distance / pinchDistance)})}
+        if (pinchDistance > 0) {zoomBy(distance / pinchDistance)}
         pinchDistance = distance
     }
 
     lifecycle.ownAll(
         Html.watchResize(element, layout),
         studio.subscribeLayout(layout),
-        studio.subscribeFocus(showMark),
         Events.subscribe(canvas, "pointerdown", event => {
             if (studio.isBusy) {return}
             canvas.setPointerCapture(event.pointerId)
@@ -109,7 +116,7 @@ export const Stage = ({lifecycle, studio, onShowControls}: Construct) => {
         Events.subscribe(canvas, "wheel", event => {
             event.preventDefault()
             if (studio.isBusy) {return}
-            params.update({zoom: clampZoom(params.values.zoom * Math.exp(-event.deltaY * 0.0015))})
+            zoomBy(Math.exp(-event.deltaY * 0.0015))
         }, {passive: false})
     )
     return element

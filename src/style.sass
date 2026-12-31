@@ -1,10 +1,12 @@
 \:root
   color-scheme: dark
   --bg: #0b0d0e
-  --panel: #16191b
+  --panel: #131618
   --ink: #e6eaec
   --dim: #98a2a7
-  --line: #2b3134
+  --line: #23282b
+  --control: #23282b
+  --control-hover: #32393d
   --accent: #8ef0b5
 
 *
@@ -25,21 +27,43 @@ body
 
 button, select, .file
   font: inherit
+  font-weight: 500
   color: var(--ink)
-  background: #23282b
+  background: var(--control)
   border: 0
-  border-radius: 6px
+  border-radius: 8px
   padding: 0 12px
-  min-height: 36px
+  min-height: 34px
   cursor: pointer
+  transition: background-color .15s
 
-button:hover, .file:hover
-  background: #2f363a
+button:hover:enabled, select:hover:enabled, .file:hover
+  background-color: var(--control-hover)
+
+select
+  appearance: none
+  padding-right: 30px
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%2398a2a7' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E")
+  background-repeat: no-repeat
+  background-position: right 12px center
 
 button.primary
   background: var(--accent)
   color: #08130d
   font-weight: 600
+
+  &:hover:enabled
+    background: #aef6ca
+
+button.quiet
+  background: none
+  color: var(--dim)
+  padding: 0 8px
+  margin-right: -8px
+
+  &:hover:enabled
+    background: none
+    color: var(--ink)
 
 button:disabled, select:disabled
   opacity: .5
@@ -93,66 +117,156 @@ button:disabled, select:disabled
 
 .controls
   background: var(--panel)
-  overflow-y: auto
-  padding: 14px 16px 24px
+  border-left: 1px solid var(--line)
+  display: flex
+  flex-direction: column
+  min-height: 0
+
+  header
+    display: flex
+    align-items: center
+    justify-content: space-between
+    padding: 10px 20px 6px
 
   h1
-    font-size: 16px
-    margin: 0 0 10px
+    font-size: 15px
+    margin: 0
     font-weight: 600
 
   h2
-    font-size: 14px
-    margin: 18px 0 6px
-    padding-top: 12px
-    border-top: 1px solid var(--line)
+    font-size: 13px
+    margin: 0 0 8px
     font-weight: 600
+
+  .scroll
+    flex: 1
+    min-height: 0
+    overflow-y: auto
+    scrollbar-width: thin
+    scrollbar-color: var(--control-hover) transparent
+    padding: 6px 20px 20px
+
+  section + section
+    margin-top: 24px
+
+  .source
+    display: grid
+    gap: 8px
+
+    .capture
+      min-height: 42px
+      background: var(--ink)
+      color: var(--bg)
+      font-weight: 600
+
+      &:hover:enabled
+        background: #fff
 
   .hint
     color: var(--dim)
-    margin: 10px 0 0
+    font-size: 12px
+    margin: 4px 0 0
 
-  .row
-    display: flex
-    flex-wrap: wrap
+  .presets
+    display: grid
+    grid-auto-flow: column
+    grid-auto-columns: 1fr
     gap: 6px
 
-    & + .row
-      margin-top: 8px
+    button
+      padding: 0
 
   .slider
     display: grid
-    grid-template-columns: 92px minmax(0, 1fr) 46px
-    gap: 8px
+    grid-template-columns: 88px minmax(0, 1fr) 42px
+    gap: 10px
     align-items: center
-    min-height: 30px
+    min-height: 28px
+    font-size: 13px
     color: var(--dim)
 
-    input
-      width: 100%
-      height: 28px
-      margin: 0
-      accent-color: var(--accent)
+    &:hover
+      color: var(--ink)
 
     output
       text-align: right
       color: var(--ink)
       font-variant-numeric: tabular-nums
 
-  .checkbox
+  input[type=range]
+    appearance: none
+    width: 100%
+    height: 24px
+    margin: 0
+    background: none
+    cursor: pointer
+
+    &::-webkit-slider-runnable-track
+      height: 4px
+      border-radius: 2px
+      background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--control-hover) var(--fill, 0%))
+
+    &::-webkit-slider-thumb
+      appearance: none
+      width: 14px
+      height: 14px
+      margin-top: -5px
+      border-radius: 50%
+      background: var(--ink)
+
+    &::-moz-range-track
+      height: 4px
+      border-radius: 2px
+      background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--control-hover) var(--fill, 0%))
+
+    &::-moz-range-thumb
+      width: 14px
+      height: 14px
+      border: 0
+      border-radius: 50%
+      background: var(--ink)
+
+  .switch
     display: flex
-    gap: 8px
     align-items: center
+    justify-content: space-between
     min-height: 32px
+    font-size: 13px
+    color: var(--dim)
+    cursor: pointer
 
     input
-      width: 18px
+      appearance: none
+      flex: none
+      width: 32px
       height: 18px
-      accent-color: var(--accent)
+      margin: 0
+      padding: 2px
+      border-radius: 9px
+      background: var(--control-hover)
+      cursor: pointer
+      transition: background-color .15s
+
+      &::before
+        content: ""
+        display: block
+        width: 14px
+        height: 14px
+        border-radius: 50%
+        background: var(--ink)
+        transition: transform .15s
+
+      &:checked
+        background: var(--accent)
+
+        &::before
+          background: #08130d
+          transform: translateX(14px)
 
   .file
-    display: inline-flex
+    display: flex
     align-items: center
+    justify-content: center
     position: relative
 
     input
@@ -160,6 +274,31 @@ button:disabled, select:disabled
       inset: 0
       opacity: 0
       cursor: pointer
+
+  footer
+    display: grid
+    gap: 8px
+    padding: 14px 20px 18px
+    border-top: 1px solid var(--line)
+
+    .primary
+      min-height: 42px
+
+    a
+      justify-self: center
+      margin-top: 4px
+      font-size: 12px
+      color: var(--dim)
+      text-decoration: none
+
+      &:hover
+        color: var(--ink)
+        text-decoration: underline
+
+  .output
+    display: grid
+    grid-template-columns: 1fr 1fr
+    gap: 8px
 
 body.clean
   grid-template-columns: 1fr
