@@ -6,6 +6,7 @@ import sceneSource from "@/shaders/scene.frag?raw"
 import brightSource from "@/shaders/bright.frag?raw"
 import outputSource from "@/shaders/output.frag?raw"
 
+type ImageSource = HTMLImageElement | HTMLVideoElement | HTMLCanvasElement
 type Program = Readonly<{ program: WebGLProgram, uniforms: Record<string, WebGLUniformLocation | null> }>
 
 /**
@@ -73,29 +74,23 @@ export class Renderer {
         this.restart()
     }
 
-    setImage(image: HTMLImageElement): void {
+    /** Cheap enough to be called for every frame of a video */
+    setImage(image: ImageSource, width: int, height: int): void {
         const gl = this.#gl
-        const {naturalWidth: width, naturalHeight: height} = image
         const scale = Math.min(1, gl.getParameter(gl.MAX_TEXTURE_SIZE) / Math.max(width, height))
-        gl.deleteTexture(this.#image)
-        this.#image = gl.createTexture()
+        if (this.#image === null) {this.#image = this.#createImageTexture()}
         gl.activeTexture(gl.TEXTURE0)
         gl.bindTexture(gl.TEXTURE_2D, this.#image)
         gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE,
             scale < 1 ? Renderer.#downscale(image, width * scale, height * scale) : image)
         gl.generateMipmap(gl.TEXTURE_2D)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-        const anisotropic = gl.getExtension("EXT_texture_filter_anisotropic")
-        if (isDefined(anisotropic)) {
-            gl.texParameterf(gl.TEXTURE_2D, anisotropic.TEXTURE_MAX_ANISOTROPY_EXT, 8)
-        }
         this.#imageAspect = width / height
         this.restart()
     }
 
-    render(values: Readonly<Values>): void {
-        this.#renderScene(values)
+    render(values: Readonly<Values>, passes: int = 1): void {
+        for (let i = 0; i < passes; i++) {this.#renderScene(values)}
         this.#renderBright()
         this.#renderOutput(values)
     }
@@ -177,6 +172,18 @@ export class Renderer {
         gl.viewport(0, 0, width, height)
     }
 
+    #createImageTexture(): WebGLTexture {
+        const gl = this.#gl
+        const texture = gl.createTexture()
+        gl.bindTexture(gl.TEXTURE_2D, texture)
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+        const anisotropic = gl.getExtension("EXT_texture_filter_anisotropic")
+        if (isDefined(anisotropic)) {
+            gl.texParameterf(gl.TEXTURE_2D, anisotropic.TEXTURE_MAX_ANISOTROPY_EXT, 8)
+        }
+        return texture
+    }
+
     #createTarget(width: int, height: int, mipmaps: boolean): WebGLTexture {
         const gl = this.#gl
         const texture = gl.createTexture()
@@ -215,7 +222,7 @@ export class Renderer {
         return {program, uniforms}
     }
 
-    static #downscale(image: HTMLImageElement, width: number, height: number): HTMLCanvasElement {
+    static #downscale(image: ImageSource, width: number, height: number): HTMLCanvasElement {
         const canvas = document.createElement("canvas")
         canvas.width = width
         canvas.height = height

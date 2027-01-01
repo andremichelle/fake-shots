@@ -10,10 +10,11 @@ Built with [Vite](https://vite.dev) and [@opendaw/lib-jsx](https://www.npmjs.com
 - Click the image to set the focus
 - Drag to move, shift + drag to tilt, scroll to zoom
 - Double-click a slider to reset it
-- Drop an image on the page, or choose **Open image**, to use your own
+- Drop an image or a video on the page, or choose **Open image or video**, to use your own
 - Choose **Capture app window** to take a screenshot of any open app, screen or tab and use it right away
   (desktop browsers only, macOS asks once to allow screen recording for the browser)
-- **Save PNG** exports up to 3840 px on the long side
+- **Save PNG** exports up to 3840 px on the long side. With a video it becomes **Save MP4**, which renders every frame
+  and keeps the sound
 
 ## Develop
 

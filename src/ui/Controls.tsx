@@ -29,10 +29,10 @@ export const Controls = ({lifecycle, studio, onHide}: Construct) => {
     )
     size.value = "3840"
     const save: HTMLButtonElement = (
-        <button className="primary" onclick={() => studio.savePng(Number(size.value))}>Save PNG</button>
+        <button className="primary" onclick={() => studio.save(Number(size.value))}>Save PNG</button>
     )
     const file: HTMLInputElement = (
-        <input type="file" accept="image/*" onchange={async () => {
+        <input type="file" accept="image/*,video/*" onchange={async () => {
             await studio.loadFile(file.files?.[0])
             file.value = "" // allows to pick the same file again
         }}/>
@@ -43,6 +43,7 @@ export const Controls = ({lifecycle, studio, onHide}: Construct) => {
     capture.hidden = !Capture.isSupported()
     lifecycle.ownAll(
         params.catchupAndSubscribe(values => fill.checked = values.fill),
+        studio.subscribeIsMovie(isMovie => save.textContent = isMovie ? "Save MP4" : "Save PNG"),
         studio.subscribeBusy(busy => [save, ratio, size, file, capture].forEach(control => control.disabled = busy))
     )
     return (
@@ -54,7 +55,7 @@ export const Controls = ({lifecycle, studio, onHide}: Construct) => {
             <div className="scroll">
                 <section className="source">
                     {capture}
-                    <label className="file">Open image{file}</label>
+                    <label className="file">Open image or video{file}</label>
                     <p className="hint">Click the image to set focus. Drag to move, shift + drag to tilt, scroll to zoom.</p>
                 </section>
                 <section>

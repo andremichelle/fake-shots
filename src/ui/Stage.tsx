@@ -23,7 +23,11 @@ export const Stage = ({lifecycle, studio, onShowControls}: Construct) => {
             <button className="show" onclick={onShowControls}>Controls</button>
         </main>
     )
-    lifecycle.own(studio.subscribeMessage(text => message.textContent = text))
+    lifecycle.ownAll(
+        studio.subscribeMessage(text => message.textContent = text),
+        // progress shows in the center, everything else stays out of the way in the corner
+        studio.subscribeBusy(busy => message.classList.toggle("busy", busy))
+    )
     if (renderer === null) {
         message.textContent = "This browser does not offer the WebGL 2 features this page needs."
         return element
